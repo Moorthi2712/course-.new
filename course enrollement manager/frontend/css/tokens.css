@@ -1,0 +1,69 @@
+/* LearnSpace — Design System Tokens (Bold Editorial UI) */
+
+:root {
+  /* Core Palette */
+  --ink: #111111;
+  --ink-soft: #262626;
+  --ink-muted: #55524b;
+  --paper: #f7f6f2;
+  --paper-alt: #efede6;
+  --white: #ffffff;
+  --accent: #ffd600;
+  --accent-hover: #f0c800;
+  --accent-soft: #fff6bf;
+  --border: #111111;
+  --border-subtle: rgba(17, 17, 17, 0.14);
+
+  /* Editorial Semantic Accents (restrained, high-contrast) */
+  --status-free-bg: #ffd600;
+  --status-free-fg: #111111;
+  --status-paid-bg: #111111;
+  --status-paid-fg: #ffffff;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.5rem, 2.4vw, 2rem);
+  --text-3xl: clamp(2rem, 3.6vw, 3rem);
+  --text-4xl: clamp(2.5rem, 5vw, 4.25rem);
+  --text-hero: clamp(3.1rem, 7.6vw, 6.4rem);
+
+  /* Layout & Spacing */
+  --container-max: 1280px;
+  --nav-height: 76px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6.5rem;
+
+  /* Geometry & Elevation */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --stroke: 2px;
+  --stroke-thin: 1.5px;
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-md: 6px 6px 0 var(--ink);
+  --shadow-lg: 10px 10px 0 var(--ink);
+  --shadow-accent: 6px 6px 0 var(--accent);
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 620ms;
+}

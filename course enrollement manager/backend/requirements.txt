@@ -1,0 +1,2 @@
+# LearnSpace backend uses Python 3 standard library only (http.server, sqlite3, hashlib, urllib).
+# No third-party runtime packages are required to run backend/server.py.

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard — LearnSpace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/auth.css" />
+    <link rel="stylesheet" href="./css/home.css" />
+    <link rel="stylesheet" href="./css/dashboard.css" />
+    <link rel="stylesheet" href="./css/app.css" />
+    <link rel="stylesheet" href="./css/ai-widget.css" />
+  </head>
+  <body data-page="dashboard">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a href="./index.html" class="brand"><span class="brand__mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 4v16h14"/><path d="M11 4h8v8"/></svg></span><span>LearnSpace<span class="brand__accent"></span></span></a>
+        <nav aria-label="Primary navigation"><ul class="nav-links"><li><a href="./index.html" class="nav-link">Home</a></li><li><a href="./courses.html" class="nav-link">Courses</a></li><li><a href="./dashboard.html" class="nav-link is-active">Dashboard</a></li></ul></nav>
+        <div class="nav-actions"></div>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle menu"><span class="nav-toggle__bars"><span></span><span></span><span></span></span></button>
+      </div>
+    </header>
+    <div id="mobile-drawer" class="mobile-drawer"><ul class="mobile-drawer__list"><li><a href="./index.html" class="mobile-drawer__link">Home</a></li><li><a href="./courses.html" class="mobile-drawer__link">Courses</a></li><li><a href="./dashboard.html" class="mobile-drawer__link">Dashboard</a></li></ul><div class="mobile-drawer__actions"></div></div>
+
+    <main id="main-content">
+      <section id="dash-guard" class="dash-guard" hidden>
+        <div class="container">
+          <div class="dash-guard__card">
+            <span class="kicker kicker--accent">Student Access Only</span>
+            <h1>Sign In to View Your Dashboard</h1>
+            <p>Access your enrolled courses, wishlist, reviews, daily learning streak, notifications, and certificates.</p>
+            <div class="dash-empty__actions">
+              <a href="./login.html" class="btn btn--primary btn--lg">Student Login →</a>
+              <a href="./register.html" class="btn btn--lg">Create Account</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="dash-app" hidden>
+        <section class="dash-hero">
+          <div class="container dash-hero__grid">
+            <div class="dash-identity">
+              <div id="dash-avatar" class="dash-avatar">ST</div>
+              <div>
+                <span class="kicker kicker--dark">Student Dashboard</span>
+                <h1 id="dash-greeting" class="dash-hero__title">Welcome back</h1>
+                <p id="dash-email" class="dash-hero__email"></p>
+              </div>
+            </div>
+            <div class="dash-hero__actions">
+              <a href="./courses.html" class="btn btn--primary">Explore 50 Courses →</a>
+              <button id="dash-logout-btn" type="button" class="btn">Logout</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="dash-main">
+          <div class="container">
+            <div class="dash-kpis">
+              <article class="kpi-card"><span class="kpi-card__label">Enrolled Courses</span><strong id="kpi-enrolled" class="kpi-card__value">0</strong><span class="kpi-card__sub">Active enrollments</span></article>
+              <article class="kpi-card"><span class="kpi-card__label">Completed</span><strong id="kpi-completed" class="kpi-card__value">0</strong><span class="kpi-card__sub">With auto certificate</span></article>
+              <article class="kpi-card"><span class="kpi-card__label">Learning Streak</span><strong id="kpi-streak" class="kpi-card__value">0</strong><span class="kpi-card__sub">Consecutive days (IST)</span></article>
+              <article class="kpi-card kpi-card--accent"><span class="kpi-card__label">My Wishlist</span><strong id="kpi-wishlist" class="kpi-card__value">0</strong><span class="kpi-card__sub">Saved courses</span></article>
+            </div>
+
+            <div class="dash-progress-card">
+              <div class="dash-progress-card__top">
+                <h2>Overall Learning Progress</h2>
+                <span id="overall-progress-pct" class="dash-progress-pct">0%</span>
+              </div>
+              <div class="dash-progress-bar" role="progressbar" id="overall-progress-bar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div id="overall-progress-fill" class="dash-progress-bar__fill"></div>
+              </div>
+            </div>
+
+            <div class="dash-tabs" role="tablist">
+              <button type="button" class="dash-tab is-active" data-dash-tab="enrollments">My Enrollments <span id="tab-count-enrolled" class="dash-tab__count">0</span></button>
+              <button type="button" class="dash-tab" data-dash-tab="wishlist">My Wishlist <span id="tab-count-wishlist" class="dash-tab__count">0</span></button>
+              <button type="button" class="dash-tab" data-dash-tab="reviews">My Reviews <span id="tab-count-reviews" class="dash-tab__count">0</span></button>
+              <button type="button" class="dash-tab" data-dash-tab="streak">Learning Streak</button>
+              <button type="button" class="dash-tab" data-dash-tab="notifications">Notifications <span id="tab-count-notif" class="dash-tab__count">0</span></button>
+              <button type="button" class="dash-tab" data-dash-tab="certificates">Certificates <span id="tab-count-certs" class="dash-tab__count">0</span></button>
+              <button type="button" class="dash-tab" data-dash-tab="profile">Profile</button>
+            </div>
+
+            <section id="panel-enrollments" class="dash-panel">
+              <div class="dash-panel-head">
+                <h2>My Enrollments</h2>
+                <div class="filter-pills">
+                  <button type="button" class="filter-pill is-active" data-enroll-filter="all">All</button>
+                  <button type="button" class="filter-pill" data-enroll-filter="ongoing">Ongoing</button>
+                  <button type="button" class="filter-pill" data-enroll-filter="completed">Completed</button>
+                </div>
+              </div>
+              <div id="enrolled-content"></div>
+            </section>
+
+            <section id="panel-wishlist" class="dash-panel" hidden>
+              <div class="dash-panel-head"><h2>My Wishlist</h2><a href="./courses.html" class="btn btn--sm">+ Add More Courses</a></div>
+              <div id="wishlist-content"></div>
+            </section>
+
+            <section id="panel-reviews" class="dash-panel" hidden>
+              <div class="dash-panel-head"><h2>My Reviews</h2></div>
+              <div id="reviews-content"></div>
+            </section>
+
+            <section id="panel-streak" class="dash-panel" hidden>
+              <div class="dash-panel-head"><h2>Daily Learning Streak</h2></div>
+              <div id="streak-content"></div>
+            </section>
+
+            <section id="panel-notifications" class="dash-panel" hidden>
+              <div class="dash-panel-head"><h2>Notifications</h2><button type="button" id="dash-mark-all-read" class="btn btn--sm">Mark All Read</button></div>
+              <div id="notifications-content"></div>
+            </section>
+
+            <section id="panel-certificates" class="dash-panel" hidden>
+              <div class="dash-panel-head"><h2>Automatic Certificates</h2></div>
+              <div id="certificates-content"></div>
+            </section>
+
+            <section id="panel-profile" class="dash-panel" hidden>
+              <div class="dash-panel-head"><h2>Student Profile</h2></div>
+              <div class="profile-grid">
+                <div class="profile-card">
+                  <h3>Edit Personal Details</h3>
+                  <div id="profile-alert" class="auth-alert" hidden></div>
+                  <form id="profile-form" class="auth-form">
+                    <div class="field"><label for="prof-name">Full Name</label><input id="prof-name" class="field__input" type="text" required /></div>
+                    <div class="field"><label for="prof-email">Email Address</label><input id="prof-email" class="field__input" type="email" disabled /></div>
+                    <div class="field"><label for="prof-phone">Mobile Number (Optional)</label><input id="prof-phone" class="field__input" type="tel" /></div>
+                    <button type="submit" class="btn btn--primary">Save Profile Changes</button>
+                  </form>
+                </div>
+                <div class="profile-card">
+                  <h3>Account Summary</h3>
+                  <ul class="profile-meta-list">
+                    <li><span>Role</span><strong>Student</strong></li>
+                    <li><span>Member Since</span><strong id="prof-joined">—</strong></li>
+                    <li><span>Enrolled</span><strong id="prof-enrolled">0</strong></li>
+                    <li><span>Certificates</span><strong id="prof-certs">0</strong></li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer"><div class="container"><div class="footer-bottom" style="padding-top:0"><span>© <span id="footer-year">2026</span> LearnSpace. All rights reserved.</span><span class="footer-bottom__tag">SQLite-Backed Student Dashboard</span></div></div></footer>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/motion.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/course-ui.js"></script>
+    <script src="./js/dashboard.js"></script>
+    <script src="./js/ai-widget.js"></script>
+  </body>
+</html>

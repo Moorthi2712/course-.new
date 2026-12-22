@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login — LearnSpace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/auth.css" />
+  </head>
+  <body data-auth-page="admin-login">
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a href="./index.html" class="brand"><span class="brand__mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 4v16h14"/><path d="M11 4h8v8"/></svg></span><span>LearnSpace<span class="brand__accent"></span></span></a>
+        <div class="nav-actions"><a href="./login.html" class="btn btn--sm">Student Login</a><a href="./index.html" class="btn btn--primary btn--sm">Home</a></div>
+      </div>
+    </header>
+    <main class="auth-main">
+      <div class="container" style="max-width:520px;">
+        <section class="auth-card">
+          <div class="auth-card__head">
+            <span class="kicker kicker--dark">Restricted Area</span>
+            <h1 class="auth-card__title">Admin Portal Login</h1>
+            <p class="auth-card__sub">Manage courses, lessons, students, progress, coupons, instructors, reviews, and announcements.</p>
+          </div>
+          <div id="auth-alert" class="auth-alert" role="alert" hidden></div>
+          <form id="admin-login-form" class="auth-form">
+            <div class="field"><label for="admin-email">Admin Email</label><input id="admin-email" class="field__input" type="email" placeholder="admin@learnspace.edu" required /></div>
+            <div class="field"><label for="admin-password">Password</label><input id="admin-password" class="field__input" type="password" placeholder="Enter admin password" required /></div>
+            <button id="admin-login-submit" type="submit" class="btn btn--dark btn--lg auth-submit">Sign In to Admin Panel →</button>
+          </form>
+          <p class="auth-note">Admin access is enforced server-side. Student accounts cannot access admin routes.</p>
+        </section>
+      </div>
+    </main>
+    <script src="./js/api.js"></script>
+    <script src="./js/motion.js"></script>
+    <script src="./js/auth.js"></script>
+  </body>
+</html>

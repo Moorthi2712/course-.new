@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Create your free LearnSpace student account." />
+    <title>Student Sign Up — LearnSpace</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/auth.css" />
+  </head>
+  <body data-auth-page="register">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a href="./index.html" class="brand" aria-label="LearnSpace Home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+              <path d="M5 4v16h14" />
+              <path d="M11 4h8v8" />
+            </svg>
+          </span>
+          <span>LearnSpace<span class="brand__accent" aria-hidden="true"></span></span>
+        </a>
+
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="./index.html" class="nav-link">Home</a></li>
+            <li><a href="./courses.html" class="nav-link">Courses</a></li>
+            <li><a href="./index.html#about" class="nav-link">About</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="./login.html" class="btn btn--ghost btn--sm">Login</a>
+          <a href="./register.html" class="btn btn--primary btn--sm">
+            Sign Up <span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <button
+          id="nav-toggle"
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="nav-toggle__bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <div id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+      <ul class="mobile-drawer__list">
+        <li><a href="./index.html" class="mobile-drawer__link">Home</a></li>
+        <li><a href="./courses.html" class="mobile-drawer__link">Courses</a></li>
+        <li><a href="./index.html#about" class="mobile-drawer__link">About</a></li>
+      </ul>
+      <div class="mobile-drawer__actions">
+        <a href="./login.html" class="btn">Login</a>
+        <a href="./register.html" class="btn btn--primary">Sign Up</a>
+      </div>
+    </div>
+
+    <main id="main-content" class="auth-main">
+      <div class="container">
+        <div class="auth-shell">
+          <!-- Editorial Left Poster -->
+          <aside class="auth-aside auth-aside--accent" aria-label="Student membership benefits">
+            <div class="auth-aside__geo" aria-hidden="true"></div>
+            <div class="auth-aside__geo-dot" aria-hidden="true"></div>
+
+            <div>
+              <span class="kicker">
+                <span class="kicker-dot" aria-hidden="true"></span>
+                Join LearnSpace
+              </span>
+              <h1 class="auth-aside__title">Start Learning Without Limits</h1>
+              <p class="auth-aside__lead">
+                Create one free student account to enroll across 11 open foundational tracks and 39
+                premium skill &amp; certification courses.
+              </p>
+            </div>
+
+            <ul class="auth-highlights">
+              <li>
+                <span class="auth-highlight__icon" aria-hidden="true">11</span>
+                <span>Free courses available immediately after signup</span>
+              </li>
+              <li>
+                <span class="auth-highlight__icon" aria-hidden="true">→</span>
+                <span>Sequential lesson unlocking keeps you on track</span>
+              </li>
+              <li>
+                <span class="auth-highlight__icon" aria-hidden="true">★</span>
+                <span>Automatic certificate issued when you pass 70%</span>
+              </li>
+            </ul>
+
+            <p class="auth-aside__footer">
+              One account for courses, progress tracking, quizzes, and certificates.
+            </p>
+          </aside>
+
+          <!-- Registration Form Card -->
+          <section class="auth-card" aria-labelledby="register-heading">
+            <div id="auth-form-container">
+              <div class="auth-card__head">
+                <span class="kicker kicker--dark">
+                  <span class="kicker-dot" aria-hidden="true"></span>
+                  Free Student Account
+                </span>
+                <h2 id="register-heading" class="auth-card__title">Create Account</h2>
+                <p class="auth-card__sub">
+                  Already have an account? <a href="./login.html">Sign in here</a>
+                </p>
+              </div>
+
+              <div id="auth-alert" class="auth-alert" role="alert" hidden></div>
+
+              <form id="register-form" class="auth-form" novalidate>
+                <div class="field">
+                  <label for="reg-name">Full Name</label>
+                  <input
+                    id="reg-name"
+                    name="fullName"
+                    class="field__input"
+                    type="text"
+                    placeholder="e.g. Aarav Nair"
+                    autocomplete="name"
+                    required
+                  />
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="reg-email">Email Address</label>
+                    <input
+                      id="reg-email"
+                      name="email"
+                      class="field__input"
+                      type="email"
+                      placeholder="aarav@example.com"
+                      autocomplete="email"
+                      required
+                    />
+                    <p class="field__error" aria-live="polite"></p>
+                  </div>
+
+                  <div class="field">
+                    <div class="field__label-row">
+                      <label for="reg-phone">Mobile Number</label>
+                      <span class="field__optional">Optional</span>
+                    </div>
+                    <input
+                      id="reg-phone"
+                      name="phone"
+                      class="field__input"
+                      type="tel"
+                      placeholder="9876543210"
+                      autocomplete="tel"
+                    />
+                    <p class="field__error" aria-live="polite"></p>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="reg-password">Password</label>
+                  <div class="field__input-wrap">
+                    <input
+                      id="reg-password"
+                      name="password"
+                      class="field__input field__input--password"
+                      type="password"
+                      placeholder="Minimum 8 characters"
+                      autocomplete="new-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="field__toggle-pw"
+                      data-toggle-password="reg-password"
+                      aria-label="Show password"
+                      aria-pressed="false"
+                    >
+                      Show
+                    </button>
+                  </div>
+                  <div id="pw-strength" class="pw-strength" data-score="0" aria-live="polite">
+                    <div class="pw-strength__bars" aria-hidden="true">
+                      <span class="pw-strength__bar"></span>
+                      <span class="pw-strength__bar"></span>
+                      <span class="pw-strength__bar"></span>
+                      <span class="pw-strength__bar"></span>
+                    </div>
+                    <span id="pw-strength-label" class="pw-strength__label">8+ chars</span>
+                  </div>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label for="reg-confirm">Confirm Password</label>
+                  <div class="field__input-wrap">
+                    <input
+                      id="reg-confirm"
+                      name="confirmPassword"
+                      class="field__input field__input--password"
+                      type="password"
+                      placeholder="Re-enter your password"
+                      autocomplete="new-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      class="field__toggle-pw"
+                      data-toggle-password="reg-confirm"
+                      aria-label="Show confirm password"
+                      aria-pressed="false"
+                    >
+                      Show
+                    </button>
+                  </div>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <label class="checkbox-label">
+                  <input id="reg-terms" type="checkbox" required />
+                  <span>I agree to LearnSpace's student terms and privacy guidelines.</span>
+                </label>
+
+                <button id="register-submit" type="submit" class="btn btn--dark btn--lg auth-submit">
+                  Create Student Account →
+                </button>
+              </form>
+
+              <p class="auth-note">
+                Phase 2 storage note: passwords are never saved in plaintext — they are salted and
+                hashed via SHA-256 locally in your browser until the Phase 9 Python + SQLite API is
+                connected.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-bottom" style="padding-top: 0">
+          <span>© <span id="footer-year">2026</span> LearnSpace. All rights reserved.</span>
+          <span class="footer-bottom__tag">Phase 2 · Student Registration</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/motion.js"></script>
+    <script src="./js/auth.js"></script>
+  </body>
+</html>

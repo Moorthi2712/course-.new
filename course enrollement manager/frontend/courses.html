@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Browse all 50 LearnSpace courses — free foundations, advanced engineering, mobile, AI, BI, cloud, and certification prep with transparent ₹ pricing."
+    />
+    <title>Courses (50) — LearnSpace</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/auth.css" />
+    <link rel="stylesheet" href="./css/home.css" />
+    <link rel="stylesheet" href="./css/courses.css" />
+    <link rel="stylesheet" href="./css/app.css" />
+    <link rel="stylesheet" href="./css/ai-widget.css" />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- Navigation Bar -->
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a href="./index.html" class="brand" aria-label="LearnSpace Home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+              <path d="M5 4v16h14" />
+              <path d="M11 4h8v8" />
+            </svg>
+          </span>
+          <span>LearnSpace<span class="brand__accent" aria-hidden="true"></span></span>
+        </a>
+
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="./index.html" class="nav-link">Home</a></li>
+            <li><a href="./courses.html" class="nav-link is-active">Courses</a></li>
+            <li><a href="./index.html#about" class="nav-link">About</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="./login.html" class="btn btn--ghost btn--sm">Login</a>
+          <a href="./register.html" class="btn btn--primary btn--sm">
+            Sign Up <span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <button
+          id="nav-toggle"
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="nav-toggle__bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+      <ul class="mobile-drawer__list">
+        <li><a href="./index.html" class="mobile-drawer__link">Home</a></li>
+        <li><a href="./courses.html" class="mobile-drawer__link">Courses</a></li>
+        <li><a href="./index.html#about" class="mobile-drawer__link">About</a></li>
+      </ul>
+      <div class="mobile-drawer__actions">
+        <a href="./login.html" class="btn">Login</a>
+        <a href="./register.html" class="btn btn--primary">Sign Up</a>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <!-- Catalog Header -->
+      <section class="catalog-hero" aria-labelledby="catalog-heading">
+        <div class="container catalog-hero__grid">
+          <div>
+            <span class="kicker kicker--accent">
+              <span class="kicker-dot" aria-hidden="true"></span>
+              Full Course Collection
+            </span>
+            <h1 id="catalog-heading" class="catalog-hero__title">
+              All 50 Courses, Priced Transparently in ₹
+            </h1>
+            <p class="catalog-hero__lead">
+              Explore foundational Free courses alongside premium Intermediate, Advanced, and
+              Certification Preparation tracks — including 20 new courses across Advanced
+              Programming, App Development, AI, Data &amp; BI, Cloud, and Security.
+            </p>
+          </div>
+          <div class="catalog-stats" aria-label="Catalogue breakdown">
+            <div class="catalog-stat catalog-stat--accent">
+              <strong id="stat-total">50</strong>
+              <span>Total</span>
+            </div>
+            <div class="catalog-stat">
+              <strong id="stat-free">11</strong>
+              <span>Free</span>
+            </div>
+            <div class="catalog-stat">
+              <strong id="stat-paid">39</strong>
+              <span>Paid</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search & Filter Controls -->
+      <section class="catalog-controls" aria-label="Search and filter courses">
+        <div class="container">
+          <div class="controls-card">
+            <div class="controls-row">
+              <div class="control-field">
+                <label for="search-courses">Search Courses</label>
+                <input
+                  id="search-courses"
+                  class="control-input"
+                  type="search"
+                  placeholder="Search by title, instructor, category, or code..."
+                  autocomplete="off"
+                />
+              </div>
+              <div class="control-field">
+                <label for="filter-category">Category</label>
+                <select id="filter-category" class="control-select">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <label for="filter-price">Price (₹)</label>
+                <select id="filter-price" class="control-select">
+                  <option value="all">All Prices</option>
+                  <option value="free">Free Courses</option>
+                  <option value="paid">All Paid Courses</option>
+                  <option value="4999-6999">₹4,999 – ₹6,999</option>
+                  <option value="7999-10999">₹7,999 – ₹10,999</option>
+                  <option value="11999-14999">₹11,999 – ₹14,999</option>
+                  <option value="14999-19999">₹14,999 – ₹19,999</option>
+                </select>
+              </div>
+              <div class="control-field">
+                <label for="filter-level">Difficulty</label>
+                <select id="filter-level" class="control-select">
+                  <option value="all">All Levels</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="controls-meta">
+              <p id="results-summary" class="results-summary" aria-live="polite">
+                Showing 50 of 50 courses
+              </p>
+              <div class="controls-quick-pills" role="group" aria-label="Quick course filters">
+                <button type="button" class="filter-pill is-active" data-quick-filter="all" aria-pressed="true">
+                  All (50)
+                </button>
+                <button type="button" class="filter-pill" data-quick-filter="free" aria-pressed="false">
+                  Free (11)
+                </button>
+                <button type="button" class="filter-pill" data-quick-filter="paid" aria-pressed="false">
+                  Paid (39)
+                </button>
+                <button type="button" class="filter-pill" data-quick-filter="new" aria-pressed="false">
+                  20 New
+                </button>
+                <button type="button" id="reset-filters" class="btn btn--sm btn--ghost">
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Courses Grid -->
+      <section class="catalog-section" aria-label="Course listing">
+        <div class="container">
+          <div id="catalog-courses-grid" class="courses-grid" aria-live="polite"></div>
+
+          <div id="catalog-empty" class="empty-state" hidden>
+            <h2>No matching courses found</h2>
+            <p>Try adjusting your search query, category, difficulty, or ₹ price filter.</p>
+            <button type="button" id="empty-reset-btn" class="btn btn--primary">
+              Reset All Filters
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="./index.html" class="brand footer-brand">
+              <span class="brand__mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+                  <path d="M5 4v16h14" />
+                  <path d="M11 4h8v8" />
+                </svg>
+              </span>
+              <span>LearnSpace<span class="brand__accent" aria-hidden="true"></span></span>
+            </a>
+            <p class="footer-about">
+              A bold, distraction-free Course Enrollment Manager built for structured progress,
+              mastery-based quizzes, and automatic certification.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h3>Platform</h3>
+            <ul class="footer-list">
+              <li><a href="./index.html">Home</a></li>
+              <li><a href="./courses.html">All 50 Courses</a></li>
+              <li><a href="./index.html#about">Why LearnSpace</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Pricing Tiers</h3>
+            <ul class="footer-list">
+              <li><a href="./courses.html?tier=free">Free Foundations (11)</a></li>
+              <li><a href="./courses.html?tier=paid">Premium Paid (39)</a></li>
+              <li><a href="./courses.html?filter=new">20 New Additions</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Contact</h3>
+            <ul class="footer-list">
+              <li class="footer-contact-item">
+                <span aria-hidden="true">✉</span>
+                <a href="mailto:hello@learnspace.edu">hello@learnspace.edu</a>
+              </li>
+              <li class="footer-contact-item">
+                <span aria-hidden="true">☎</span>
+                <span>+1 (555) 014-8920</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© <span id="footer-year">2026</span> LearnSpace. All rights reserved.</span>
+          <span class="footer-bottom__tag">50 Courses · INR (₹) Pricing</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./js/data.js"></script>
+    <script src="./js/api.js"></script>
+    <script src="./js/motion.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/course-ui.js"></script>
+    <script src="./js/courses.js"></script>
+    <script src="./js/ai-widget.js"></script>
+  </body>
+</html>

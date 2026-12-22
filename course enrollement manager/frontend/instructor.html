@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Instructor Profile — LearnSpace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/auth.css" />
+    <link rel="stylesheet" href="./css/home.css" />
+    <link rel="stylesheet" href="./css/app.css" />
+    <link rel="stylesheet" href="./css/ai-widget.css" />
+  </head>
+  <body data-page="instructor">
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a href="./index.html" class="brand"><span class="brand__mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 4v16h14"/><path d="M11 4h8v8"/></svg></span><span>LearnSpace<span class="brand__accent"></span></span></a>
+        <nav aria-label="Primary navigation"><ul class="nav-links"><li><a href="./index.html" class="nav-link">Home</a></li><li><a href="./courses.html" class="nav-link">Courses</a></li><li><a href="./dashboard.html" class="nav-link">Dashboard</a></li></ul></nav>
+        <div class="nav-actions"></div>
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle menu"><span class="nav-toggle__bars"><span></span><span></span><span></span></span></button>
+      </div>
+    </header>
+    <main id="main-content"><div id="instructor-app"><div class="page-main"><div class="container"><div class="editorial-card">Loading instructor profile...</div></div></div></div></main>
+    <footer class="site-footer"><div class="container"><div class="footer-bottom" style="padding-top:0"><span>© <span id="footer-year">2026</span> LearnSpace.</span><span class="footer-bottom__tag">Instructor Profiles</span></div></div></footer>
+    <script src="./js/api.js"></script>
+    <script src="./js/motion.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/course-ui.js"></script>
+    <script src="./js/instructor.js"></script>
+    <script src="./js/ai-widget.js"></script>
+  </body>
+</html>

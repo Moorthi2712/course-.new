@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: learnspace-app
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: python backend/server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: LEARNSPACE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: LEARNSPACE_ADMIN_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false

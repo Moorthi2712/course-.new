@@ -1,0 +1,405 @@
+/* LearnSpace — Phase 3: Student Dashboard Styles (Bold Editorial UI) */
+
+.dash-hero {
+  background: var(--ink);
+  color: var(--white);
+  border-bottom: var(--stroke) solid var(--ink);
+  padding: clamp(2rem, 4.5vw, 3.25rem) 0;
+}
+
+.dash-hero__grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.dash-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.dash-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--ink);
+  border: var(--stroke) solid var(--white);
+  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.25);
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.dash-hero__title {
+  margin: 0.25rem 0 0.2rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.dash-hero__email {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.dash-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* KPI Strip */
+.dash-main {
+  padding: var(--space-7) 0 var(--space-9);
+}
+
+.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.kpi-card {
+  background: var(--white);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5);
+}
+
+.kpi-card--accent {
+  background: var(--accent);
+}
+
+.kpi-card__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-bottom: 0.5rem;
+}
+
+.kpi-card--accent .kpi-card__label {
+  color: var(--ink);
+}
+
+.kpi-card__value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.kpi-card__sub {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.kpi-card--accent .kpi-card__sub {
+  color: var(--ink-soft);
+}
+
+/* Overall Progress Banner */
+.dash-progress-card {
+  background: var(--white);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.dash-progress-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.dash-progress-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.dash-progress-pct {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.dash-progress-bar {
+  height: 14px;
+  background: var(--paper);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.dash-progress-bar__fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-right: var(--stroke-thin) solid var(--ink);
+  transition: width 700ms var(--ease-editorial);
+}
+
+/* Dashboard Tabs */
+.dash-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: var(--space-5);
+  border-bottom: var(--stroke) solid var(--ink);
+  padding-bottom: var(--space-4);
+}
+
+.dash-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.2rem;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration-fast) var(--ease-editorial),
+    background-color var(--duration-fast) var(--ease-editorial);
+}
+
+.dash-tab:hover {
+  transform: translate(-1px, -1px);
+  background: var(--paper-alt);
+}
+
+.dash-tab.is-active {
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.dash-tab__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.dash-panel[hidden] {
+  display: none;
+}
+
+.dash-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.dash-panel-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* Empty State */
+.dash-empty {
+  background: var(--white);
+  border: var(--stroke) dashed var(--ink);
+  border-radius: var(--radius-md);
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+}
+
+.dash-empty h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+.dash-empty p {
+  margin: 0 auto var(--space-5);
+  max-width: 48ch;
+  color: var(--ink-muted);
+}
+
+.dash-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+/* Enrolled / Wishlist Action Extensions */
+.wishlist-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(17, 17, 17, 0.2);
+}
+
+/* Profile Card */
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.profile-card {
+  background: var(--white);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-6);
+}
+
+.profile-card h3 {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.profile-meta-list {
+  list-style: none;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.profile-meta-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px dashed rgba(17, 17, 17, 0.2);
+  font-size: 0.92rem;
+}
+
+.profile-meta-list span {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+/* Roadmap Note Card */
+.roadmap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.roadmap-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: var(--stroke-thin) solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.roadmap-pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--ink);
+  background: var(--white);
+}
+
+/* Auth Guard */
+.dash-guard {
+  padding: var(--space-9) 0;
+}
+
+.dash-guard__card {
+  max-width: 560px;
+  margin-inline: auto;
+  text-align: center;
+  background: var(--white);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-7) var(--space-6);
+}
+
+.dash-guard__card h1 {
+  margin: var(--space-3) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+
+.dash-guard__card p {
+  margin: 0 0 var(--space-5);
+  color: var(--ink-muted);
+}
+
+@media (max-width: 980px) {
+  .dash-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .dash-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-identity {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
