@@ -1,0 +1,7 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Plain HTML/CSS/JS with no build step or dependencies, so there is no build
+# command: Netlify publishes the frontend folder as it is.
+# The Python API in "course enrollement manager/backend" is not deployed here.
+[build]
+  publish = "course enrollement manager/frontend"
