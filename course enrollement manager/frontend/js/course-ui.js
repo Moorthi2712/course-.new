@@ -84,11 +84,18 @@ window.LearnSpaceCoursesUI = (function () {
     const enrolled = Boolean(course.enrollment);
     const reviewLabel =
       course.reviewCount > 0 ? `★ ${course.rating} (${course.reviewCount})` : `★ ${course.rating}`;
-    const instHref = course.instructorId ? `./instructor.html?id=${encodeURIComponent(course.instructorId)}` : '#';
+    const derivedInstId = course.instructorId || String(course.instructor || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const instHref = derivedInstId ? `./instructor.html?id=${encodeURIComponent(derivedInstId)}` : '#';
     const actionHref = enrolled
       ? `./learn.html?course=${encodeURIComponent(course.id)}`
       : `./course.html?id=${encodeURIComponent(course.id)}`;
     const actionText = enrolled ? (course.enrollment.status === 'completed' ? 'Completed' : 'Continue') : 'View Course';
+
+    const enrolledSchedule =
+      enrolled && window.LearnSpaceStudyPlan
+        ? window.LearnSpaceStudyPlan.getSchedule(course.enrollment.enrolledAt)
+        : null;
+    const durationLabel = course.duration || '90 Days / 12 Weeks';
 
     article.innerHTML = `
       <div class="course-card__media">
@@ -96,6 +103,7 @@ window.LearnSpaceCoursesUI = (function () {
         <div class="course-card__badges">
           <div class="course-card__badge-cluster">
             <span class="badge ${badgeClass}">${badgeLabel}</span>
+            <span class="badge badge--cat">90-Day Track</span>
             ${newBadge}
             ${enrolled ? '<span class="badge badge--cat">Enrolled</span>' : ''}
           </div>
@@ -126,11 +134,17 @@ window.LearnSpaceCoursesUI = (function () {
           <a href="${instHref}"><strong>${escapeHtml(course.instructor)}</strong></a>
         </div>
         <div class="course-card__stats">
-          <span>${escapeHtml(course.duration)}</span>
+          <span>${escapeHtml(durationLabel)}</span>
           <span>•</span>
           <span>${Number(course.lessons)} Lessons</span>
           ${getDiscountPct(course) > 0 ? `<span class="course-card__save">${getDiscountPct(course)}% OFF</span>` : ''}
         </div>
+        ${enrolledSchedule ? `
+          <div class="plan-dates-row" style="margin-bottom:0.85rem;">
+            <div><span>Start Date</span><strong>${escapeHtml(enrolledSchedule.startLabel)}</strong></div>
+            <div><span>90-Day Target</span><strong>${escapeHtml(enrolledSchedule.targetLabel)}</strong></div>
+          </div>
+        ` : ''}
         <div class="course-card__footer">
           ${renderPriceBlock(course)}
           <a href="${actionHref}" class="btn btn--sm btn--dark">

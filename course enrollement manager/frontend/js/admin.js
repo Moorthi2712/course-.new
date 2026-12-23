@@ -81,7 +81,7 @@
             <select class="field__input" name="tier"><option value="free">Free</option><option value="paid">Paid</option></select>
             <input class="field__input" name="price" type="number" placeholder="Price ₹ (if paid)" value="0" />
             <input class="field__input" name="originalPrice" type="number" placeholder="Original ₹" value="0" />
-            <input class="field__input" name="duration" placeholder="Duration e.g. 6 Weeks" value="6 Weeks" required />
+            <input class="field__input" name="duration" placeholder="Duration e.g. 90 Days / 12 Weeks" value="90 Days / 12 Weeks" required />
             <select class="field__input" name="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Certification Prep</option></select>
             <select class="field__input" name="instructorId">${data.instructors.map((i) => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>
           </div>

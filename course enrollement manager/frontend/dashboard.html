@@ -20,12 +20,12 @@
     <header class="site-header">
       <div class="container nav-bar">
         <a href="./index.html" class="brand"><span class="brand__mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 4v16h14"/><path d="M11 4h8v8"/></svg></span><span>LearnSpace<span class="brand__accent"></span></span></a>
-        <nav aria-label="Primary navigation"><ul class="nav-links"><li><a href="./index.html" class="nav-link">Home</a></li><li><a href="./courses.html" class="nav-link">Courses</a></li><li><a href="./dashboard.html" class="nav-link is-active">Dashboard</a></li></ul></nav>
+        <nav aria-label="Primary navigation"><ul class="nav-links"><li><a href="./index.html" class="nav-link">Home</a></li><li><a href="./courses.html" class="nav-link">Courses</a></li><li><a href="./roadmap.html" class="nav-link">Roadmap</a></li><li><a href="./dashboard.html" class="nav-link is-active">Dashboard</a></li></ul></nav>
         <div class="nav-actions"></div>
         <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle menu"><span class="nav-toggle__bars"><span></span><span></span><span></span></span></button>
       </div>
     </header>
-    <div id="mobile-drawer" class="mobile-drawer"><ul class="mobile-drawer__list"><li><a href="./index.html" class="mobile-drawer__link">Home</a></li><li><a href="./courses.html" class="mobile-drawer__link">Courses</a></li><li><a href="./dashboard.html" class="mobile-drawer__link">Dashboard</a></li></ul><div class="mobile-drawer__actions"></div></div>
+    <div id="mobile-drawer" class="mobile-drawer"><ul class="mobile-drawer__list"><li><a href="./index.html" class="mobile-drawer__link">Home</a></li><li><a href="./courses.html" class="mobile-drawer__link">Courses</a></li><li><a href="./roadmap.html" class="mobile-drawer__link">Roadmap</a></li><li><a href="./dashboard.html" class="mobile-drawer__link">Dashboard</a></li></ul><div class="mobile-drawer__actions"></div></div>
 
     <main id="main-content">
       <section id="dash-guard" class="dash-guard" hidden>
@@ -78,6 +78,8 @@
                 <div id="overall-progress-fill" class="dash-progress-bar__fill"></div>
               </div>
             </div>
+
+            <div id="dash-next-course" style="margin-bottom:1.5rem;"></div>
 
             <div class="dash-tabs" role="tablist">
               <button type="button" class="dash-tab is-active" data-dash-tab="enrollments">My Enrollments <span id="tab-count-enrolled" class="dash-tab__count">0</span></button>
@@ -157,10 +159,15 @@
 
     <footer class="site-footer"><div class="container"><div class="footer-bottom" style="padding-top:0"><span>© <span id="footer-year">2026</span> LearnSpace. All rights reserved.</span><span class="footer-bottom__tag">SQLite-Backed Student Dashboard</span></div></div></footer>
 
+    <script src="./js/data.js"></script>
     <script src="./js/api.js"></script>
     <script src="./js/motion.js"></script>
     <script src="./js/auth.js"></script>
+    <script src="./js/study-plan.js"></script>
+    <script src="./js/lesson-quizzes.js"></script>
+    <script src="./js/payments.js"></script>
     <script src="./js/course-ui.js"></script>
+    <script src="./js/roadmap.js"></script>
     <script src="./js/dashboard.js"></script>
     <script src="./js/ai-widget.js"></script>
   </body>

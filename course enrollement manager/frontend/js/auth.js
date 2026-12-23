@@ -3,9 +3,168 @@
 window.LearnSpaceAuth = (function () {
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const PHONE_RE = /^(?:\+91[\s-]?)?[6-9]\d{9}$/;
+  const LOCAL_USERS_KEY = 'learnspace_students_v1';
+  const LOCAL_SESSION_KEY = 'learnspace_session_v1';
+  const FLASH_TOAST_KEY = 'learnspace_flash_toast_v1';
+
+  /* Pluggable OAuth provider metadata (swap in Firebase Auth / Supabase via registerOAuthAdapter) */
+  const OAUTH_PROVIDERS = {
+    google: {
+      key: 'google',
+      label: 'Google',
+      iconSvg:
+        '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18A11 11 0 0 0 1 12c0 1.77.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>',
+      demoAccounts: [
+        { fullName: 'Aarav Nair', email: 'aarav.nair@gmail.com' },
+        { fullName: 'Priya Menon', email: 'priya.menon@gmail.com' }
+      ]
+    },
+    linkedin: {
+      key: 'linkedin',
+      label: 'LinkedIn',
+      iconSvg:
+        '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#0A66C2" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>',
+      demoAccounts: [
+        { fullName: 'Karthik Rajan', email: 'karthik.rajan@outlook.com' },
+        { fullName: 'Divya Krishnan', email: 'divya.krishnan@company.in' }
+      ]
+    },
+    github: {
+      key: 'github',
+      label: 'GitHub',
+      iconSvg:
+        '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#111111" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>',
+      demoAccounts: [
+        { fullName: 'Moorthi Dev', email: 'moorthi.dev@users.noreply.github.com' },
+        { fullName: 'Ananya Code', email: 'ananya.code@users.noreply.github.com' }
+      ]
+    }
+  };
+
+  /* Register custom real OAuth adapters here (e.g. Firebase Auth signInWithPopup or Supabase signInWithOAuth) */
+  const oauthAdapters = {};
+
+  function registerOAuthAdapter(providerKey, handler) {
+    const key = String(providerKey || '').toLowerCase();
+    if (key && typeof handler === 'function') {
+      oauthAdapters[key] = handler;
+    }
+  }
+
+  function setFlashToast(title, message) {
+    try {
+      sessionStorage.setItem(FLASH_TOAST_KEY, JSON.stringify({ title, message }));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function consumeFlashToast() {
+    try {
+      const raw = sessionStorage.getItem(FLASH_TOAST_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(FLASH_TOAST_KEY);
+      const data = JSON.parse(raw);
+      if (data && data.title && window.LearnSpaceMotion && window.LearnSpaceMotion.showToast) {
+        window.LearnSpaceMotion.showToast(data.title, data.message || '');
+      }
+    } catch {
+      // Ignore parse/storage errors
+    }
+  }
 
   let currentUser = null;
   let authReadyPromise = null;
+  let usingLocalAuth = false;
+
+  function isBackendUnavailable(err) {
+    return Boolean(
+      !err ||
+        err.status === 404 ||
+        err.status === 405 ||
+        err.status === 502 ||
+        err.status === 503 ||
+        err instanceof TypeError
+    );
+  }
+
+  function loadLocalUsers() {
+    try {
+      const raw = localStorage.getItem(LOCAL_USERS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveLocalUsers(users) {
+    localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+  }
+
+  function getLocalSession() {
+    try {
+      const raw = localStorage.getItem(LOCAL_SESSION_KEY) || sessionStorage.getItem(LOCAL_SESSION_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.email ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveLocalSession(user, remember = true) {
+    const publicUser = {
+      id: user.id,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone || '',
+      role: 'student',
+      authProvider: user.authProvider || 'Email',
+      createdAt: user.createdAt || new Date().toISOString(),
+      unreadNotifications: 0,
+      authMode: 'local'
+    };
+    localStorage.removeItem(LOCAL_SESSION_KEY);
+    sessionStorage.removeItem(LOCAL_SESSION_KEY);
+    if (remember) {
+      localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(publicUser));
+    } else {
+      sessionStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(publicUser));
+    }
+    return publicUser;
+  }
+
+  function clearLocalSession() {
+    localStorage.removeItem(LOCAL_SESSION_KEY);
+    sessionStorage.removeItem(LOCAL_SESSION_KEY);
+  }
+
+  function generateSalt() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    return `${Date.now().toString(16)}${Math.random().toString(16).slice(2, 18)}`;
+  }
+
+  async function hashPasswordLocal(password, salt) {
+    const payload = `${salt}:${password}`;
+    if (window.crypto && window.crypto.subtle) {
+      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+      return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    // Fallback for non-secure contexts (e.g. file://) where SubtleCrypto is unavailable
+    let h1 = 0xdeadbeef ^ payload.length;
+    let h2 = 0x41c6ce57 ^ payload.length;
+    for (let i = 0; i < payload.length; i++) {
+      const ch = payload.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`;
+  }
 
   function getInitials(name) {
     const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -26,9 +185,31 @@ window.LearnSpaceAuth = (function () {
   async function refreshSession() {
     try {
       const data = await window.LearnSpaceAPI.get('/api/auth/me');
-      currentUser = data && data.user ? data.user : null;
-    } catch {
-      currentUser = null;
+      if (data && data.user) {
+        currentUser = data.user;
+        usingLocalAuth = false;
+      } else {
+        // Keep active localStorage / simulated social login session unless user explicitly logged out
+        const local = getLocalSession();
+        if (local && local.authMode === 'local') {
+          currentUser = local;
+          usingLocalAuth = true;
+        } else {
+          currentUser = null;
+        }
+      }
+    } catch (err) {
+      if (isBackendUnavailable(err)) {
+        const local = getLocalSession();
+        if (local) {
+          currentUser = local;
+          usingLocalAuth = true;
+        } else {
+          currentUser = null;
+        }
+      } else {
+        currentUser = null;
+      }
     }
     syncNavAuth();
     return currentUser;
@@ -54,27 +235,321 @@ window.LearnSpaceAuth = (function () {
   }
 
   async function registerStudent({ fullName, email, phone, password, remember = true }) {
-    const data = await window.LearnSpaceAPI.post('/api/auth/register', {
-      fullName: String(fullName || '').trim(),
-      email: String(email || '').trim().toLowerCase(),
-      phone: String(phone || '').trim(),
-      password,
-      remember
-    });
-    currentUser = data.user;
+    const cleanName = String(fullName || '').trim();
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanPhone = String(phone || '').trim();
+
+    try {
+      const data = await window.LearnSpaceAPI.post('/api/auth/register', {
+        fullName: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        password,
+        remember
+      });
+      usingLocalAuth = false;
+      clearLocalSession();
+      currentUser = data.user;
+      syncNavAuth();
+      return currentUser;
+    } catch (err) {
+      if (!isBackendUnavailable(err)) {
+        throw err;
+      }
+      // Static-host fallback (e.g. Netlify without backend proxy / file://)
+      const users = loadLocalUsers();
+      if (users.some((u) => String(u.email || '').toLowerCase() === cleanEmail)) {
+        throw new Error('An account with this email already exists. Please log in instead.');
+      }
+      const salt = generateSalt();
+      const passwordHash = await hashPasswordLocal(password, salt);
+      const newUser = {
+        id: `stu_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        fullName: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        role: 'student',
+        salt,
+        passwordHash,
+        createdAt: new Date().toISOString()
+      };
+      users.push(newUser);
+      saveLocalUsers(users);
+      usingLocalAuth = true;
+      currentUser = saveLocalSession(newUser, remember);
+      syncNavAuth();
+      return currentUser;
+    }
+  }
+
+  async function loginStudent({ email, password, remember = true }) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    try {
+      const data = await window.LearnSpaceAPI.post('/api/auth/login', {
+        email: cleanEmail,
+        password,
+        remember
+      });
+      usingLocalAuth = false;
+      clearLocalSession();
+      currentUser = data.user;
+      syncNavAuth();
+      return currentUser;
+    } catch (err) {
+      if (!isBackendUnavailable(err)) {
+        throw err;
+      }
+      const users = loadLocalUsers();
+      const user = users.find(
+        (u) => String(u.email || '').toLowerCase() === cleanEmail && u.role === 'student'
+      );
+      if (!user) {
+        throw new Error('Invalid email or password.');
+      }
+      const candidateHash = await hashPasswordLocal(password, user.salt);
+      if (candidateHash !== user.passwordHash) {
+        throw new Error('Invalid email or password.');
+      }
+      usingLocalAuth = true;
+      currentUser = saveLocalSession(user, remember);
+      syncNavAuth();
+      return currentUser;
+    }
+  }
+
+  async function signInWithSocialProvider(providerKey, profile = null, remember = true) {
+    const key = String(providerKey || '').toLowerCase();
+    const provider = OAUTH_PROVIDERS[key];
+    if (!provider) {
+      throw new Error('Unsupported social login provider.');
+    }
+
+    // If a real OAuth adapter (Firebase / Supabase) has been registered, delegate directly to it
+    let resolvedProfile = profile;
+    if (!resolvedProfile && oauthAdapters[key]) {
+      resolvedProfile = await oauthAdapters[key](provider);
+    }
+    if (!resolvedProfile) {
+      throw new Error(`No profile returned from ${provider.label}.`);
+    }
+
+    const cleanName = String(resolvedProfile.fullName || '').trim();
+    const cleanEmail = String(resolvedProfile.email || '').trim().toLowerCase();
+    if (cleanName.length < 2) {
+      throw new Error('Please enter your full name (at least 2 characters).');
+    }
+    if (!EMAIL_RE.test(cleanEmail)) {
+      throw new Error('Please enter a valid email address.');
+    }
+
+    const users = loadLocalUsers();
+    const existingIdx = users.findIndex((u) => String(u.email || '').toLowerCase() === cleanEmail);
+    let userRecord;
+
+    if (existingIdx !== -1) {
+      // Preserve existing email/password credentials (salt/passwordHash) if present
+      const existing = users[existingIdx];
+      userRecord = {
+        ...existing,
+        fullName: cleanName || existing.fullName,
+        authProvider: provider.label,
+        linkedProviders: Array.from(
+          new Set([...(Array.isArray(existing.linkedProviders) ? existing.linkedProviders : []), provider.label])
+        ),
+        lastLoginAt: new Date().toISOString()
+      };
+      users[existingIdx] = userRecord;
+    } else {
+      userRecord = {
+        id: `stu_${key}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        fullName: cleanName,
+        email: cleanEmail,
+        phone: '',
+        role: 'student',
+        authProvider: provider.label,
+        linkedProviders: [provider.label],
+        createdAt: new Date().toISOString(),
+        lastLoginAt: new Date().toISOString()
+      };
+      users.push(userRecord);
+    }
+
+    saveLocalUsers(users);
+    usingLocalAuth = true;
+    currentUser = saveLocalSession(userRecord, remember);
     syncNavAuth();
     return currentUser;
   }
 
-  async function loginStudent({ email, password, remember = true }) {
-    const data = await window.LearnSpaceAPI.post('/api/auth/login', {
-      email: String(email || '').trim().toLowerCase(),
-      password,
-      remember
+  function getPostAuthRedirect() {
+    const next = new URLSearchParams(window.location.search).get('next');
+    return next && next.startsWith('./') ? next : './dashboard.html';
+  }
+
+  function openSocialAuthModal(providerKey) {
+    const key = String(providerKey || '').toLowerCase();
+    const provider = OAUTH_PROVIDERS[key];
+    if (!provider) return;
+
+    // If a real OAuth adapter is plugged in, bypass the simulated popup immediately
+    if (oauthAdapters[key]) {
+      signInWithSocialProvider(key, null, true)
+        .then((user) => {
+          setFlashToast(`Signed in with ${provider.label}!`, `Welcome, ${user.fullName}.`);
+          window.location.href = getPostAuthRedirect();
+        })
+        .catch((err) => {
+          const alertBox = document.getElementById('auth-alert');
+          showAlert(alertBox, 'error', err.message || `${provider.label} sign-in failed.`);
+        });
+      return;
+    }
+
+    const existing = document.getElementById('social-auth-modal-backdrop');
+    if (existing) existing.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'social-auth-modal-backdrop';
+    backdrop.className = 'social-modal-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'social-modal-title');
+
+    const presetsHtml = provider.demoAccounts
+      .map(
+        (acct, idx) => `
+        <button type="button" class="social-preset-btn" data-preset-idx="${idx}">
+          <span class="social-preset-btn__avatar" aria-hidden="true">${escapeHtml(getInitials(acct.fullName))}</span>
+          <span class="social-preset-btn__meta">
+            <strong>${escapeHtml(acct.fullName)}</strong>
+            <span>${escapeHtml(acct.email)}</span>
+          </span>
+        </button>
+      `
+      )
+      .join('');
+
+    backdrop.innerHTML = `
+      <div class="social-modal">
+        <div class="social-modal__head">
+          <div class="social-modal__brand">
+            <span class="social-modal__icon">${provider.iconSvg}</span>
+            <div>
+              <h3 id="social-modal-title" class="social-modal__title">Continue with ${escapeHtml(provider.label)}</h3>
+              <p class="social-modal__sub">Simulated OAuth · localStorage Session</p>
+            </div>
+          </div>
+          <button type="button" class="social-modal__close" data-close-social aria-label="Close modal">×</button>
+        </div>
+
+        <div class="social-modal__presets">
+          <span class="social-modal__label">Quick Demo Accounts</span>
+          ${presetsHtml}
+        </div>
+
+        <div class="auth-divider" style="margin:0.15rem 0;"><span>Or enter your details</span></div>
+
+        <form id="social-modal-form" class="auth-form" style="gap:0.85rem;" novalidate>
+          <div class="field">
+            <label for="social-full-name">Full Name</label>
+            <input id="social-full-name" class="field__input" type="text" placeholder="e.g. Aarav Nair" required />
+            <p class="field__error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="social-email">${escapeHtml(provider.label)} Email</label>
+            <input id="social-email" class="field__input" type="email" placeholder="you@example.com" required />
+            <p class="field__error" aria-live="polite"></p>
+          </div>
+          <div id="social-modal-error" class="auth-alert auth-alert--error" role="alert" hidden></div>
+          <div class="social-modal__actions">
+            <button type="button" class="btn btn--sm" data-close-social>Cancel</button>
+            <button type="submit" id="social-modal-submit" class="btn btn--primary">Continue with ${escapeHtml(provider.label)} →</button>
+          </div>
+        </form>
+
+        <p class="social-modal__note">
+          This demo popup simulates ${escapeHtml(provider.label)} sign-in locally in your browser without modifying existing email/password accounts. Real OAuth (Firebase / Supabase) can be connected via <code>LearnSpaceAuth.registerOAuthAdapter()</code>.
+        </p>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const nameInput = backdrop.querySelector('#social-full-name');
+    const emailInput = backdrop.querySelector('#social-email');
+    const errBox = backdrop.querySelector('#social-modal-error');
+    const submitBtn = backdrop.querySelector('#social-modal-submit');
+    const closeModal = () => {
+      document.removeEventListener('keydown', onKeyDown);
+      backdrop.remove();
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeModal();
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
     });
-    currentUser = data.user;
-    syncNavAuth();
-    return currentUser;
+    backdrop.querySelectorAll('[data-close-social]').forEach((btn) => btn.addEventListener('click', closeModal));
+
+    async function complete(fullName, email) {
+      hideAlert(errBox);
+      setFieldError(nameInput, '');
+      setFieldError(emailInput, '');
+
+      let ok = true;
+      if (String(fullName || '').trim().length < 2) {
+        setFieldError(nameInput, 'Enter your full name (at least 2 characters).');
+        ok = false;
+      }
+      if (!EMAIL_RE.test(String(email || '').trim().toLowerCase())) {
+        setFieldError(emailInput, 'Enter a valid email address.');
+        ok = false;
+      }
+      if (!ok) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = `Connecting ${provider.label}...`;
+      try {
+        const user = await signInWithSocialProvider(key, { fullName, email }, true);
+        if (window.LearnSpaceMotion && window.LearnSpaceMotion.showToast) {
+          window.LearnSpaceMotion.showToast(`Signed in with ${provider.label}!`, `Welcome, ${user.fullName}.`);
+        }
+        setFlashToast(`Signed in with ${provider.label}!`, `Welcome, ${user.fullName}.`);
+        closeModal();
+        window.location.href = getPostAuthRedirect();
+      } catch (err) {
+        showAlert(errBox, 'error', err.message || `Could not sign in with ${provider.label}.`);
+        submitBtn.disabled = false;
+        submitBtn.textContent = `Continue with ${provider.label} →`;
+      }
+    }
+
+    backdrop.querySelectorAll('[data-preset-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const acct = provider.demoAccounts[Number(btn.getAttribute('data-preset-idx'))];
+        if (!acct) return;
+        nameInput.value = acct.fullName;
+        emailInput.value = acct.email;
+        complete(acct.fullName, acct.email);
+      });
+    });
+
+    backdrop.querySelector('#social-modal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      complete(nameInput.value, emailInput.value);
+    });
+
+    nameInput.focus();
+  }
+
+  function initSocialAuthButtons() {
+    document.querySelectorAll('[data-social-provider]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openSocialAuthModal(btn.getAttribute('data-social-provider'));
+      });
+    });
   }
 
   async function loginAdmin({ email, password }) {
@@ -89,9 +564,29 @@ window.LearnSpaceAuth = (function () {
   }
 
   async function updateProfile({ fullName, phone }) {
+    const cleanName = String(fullName || '').trim();
+    const cleanPhone = String(phone || '').trim();
+    if (cleanName.length < 2) {
+      throw new Error('Full name must be at least 2 characters long.');
+    }
+    if (cleanPhone && !PHONE_RE.test(cleanPhone)) {
+      throw new Error('Enter a valid 10-digit Indian mobile number.');
+    }
+    if (usingLocalAuth || (currentUser && currentUser.authMode === 'local')) {
+      const users = loadLocalUsers();
+      const idx = users.findIndex((u) => u.id === currentUser.id);
+      if (idx === -1) throw new Error('Student account not found.');
+      users[idx].fullName = cleanName;
+      users[idx].phone = cleanPhone;
+      saveLocalUsers(users);
+      const remember = Boolean(localStorage.getItem(LOCAL_SESSION_KEY));
+      currentUser = saveLocalSession(users[idx], remember);
+      syncNavAuth();
+      return currentUser;
+    }
     const data = await window.LearnSpaceAPI.put('/api/auth/profile', {
-      fullName: String(fullName || '').trim(),
-      phone: String(phone || '').trim()
+      fullName: cleanName,
+      phone: cleanPhone
     });
     currentUser = { ...currentUser, ...data.user };
     syncNavAuth();
@@ -104,6 +599,8 @@ window.LearnSpaceAuth = (function () {
     } catch {
       // Ignore network error on signout cleanup
     }
+    clearLocalSession();
+    usingLocalAuth = false;
     currentUser = null;
     syncNavAuth();
   }
@@ -233,7 +730,9 @@ window.LearnSpaceAuth = (function () {
 
       if (desktopActions) {
         desktopActions.innerHTML = '';
-        desktopActions.appendChild(buildNotifBell());
+        if (!usingLocalAuth && (!currentUser || currentUser.authMode !== 'local')) {
+          desktopActions.appendChild(buildNotifBell());
+        }
 
         const chip = document.createElement('span');
         chip.className = 'nav-user';
@@ -351,19 +850,45 @@ window.LearnSpaceAuth = (function () {
   function initMobileDrawer() {
     const toggle = document.getElementById('nav-toggle');
     const drawer = document.getElementById('mobile-drawer');
-    if (!toggle || !drawer) return;
+    if (!toggle || !drawer || toggle.dataset.drawerBound === '1') return;
+    toggle.dataset.drawerBound = '1';
+
     const close = () => {
       toggle.setAttribute('aria-expanded', 'false');
       drawer.classList.remove('is-open');
     };
-    toggle.addEventListener('click', () => {
+    const open = () => {
+      toggle.setAttribute('aria-expanded', 'true');
+      drawer.classList.add('is-open');
+    };
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
       const exp = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!exp));
-      drawer.classList.toggle('is-open', !exp);
+      if (exp) close();
+      else open();
     });
-    drawer.querySelectorAll('a, button').forEach((el) => el.addEventListener('click', close));
+
+    // Close when clicking any link or button inside the drawer (handles dynamically populated auth buttons)
+    drawer.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) {
+        close();
+      }
+    });
+
+    // Close when clicking outside the drawer and toggle button
+    document.addEventListener('click', (e) => {
+      if (!drawer.classList.contains('is-open')) return;
+      if (!drawer.contains(e.target) && !toggle.contains(e.target)) {
+        close();
+      }
+    });
+
+    // Close on Escape key
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+        close();
+      }
     });
   }
 
@@ -514,18 +1039,21 @@ window.LearnSpaceAuth = (function () {
 
   document.addEventListener('DOMContentLoaded', async () => {
     initPasswordToggles();
-    await whenReady();
+    // Attach form submit handlers and mobile hamburger drawer on EVERY page immediately
+    initMobileDrawer();
+    initRegisterPage();
+    initLoginPage();
+    initSocialAuthButtons();
+    initAdminLoginPage();
     if (document.body.dataset.authPage) {
-      initMobileDrawer();
       const yr = document.getElementById('footer-year');
       if (yr) yr.textContent = String(new Date().getFullYear());
       if (window.LearnSpaceMotion && window.LearnSpaceMotion.initHeaderScroll) {
         window.LearnSpaceMotion.initHeaderScroll();
       }
     }
-    initRegisterPage();
-    initLoginPage();
-    initAdminLoginPage();
+    await whenReady();
+    consumeFlashToast();
   });
 
   return {
@@ -538,6 +1066,9 @@ window.LearnSpaceAuth = (function () {
     updateProfile,
     registerStudent,
     loginStudent,
+    signInWithSocialProvider,
+    registerOAuthAdapter,
+    openSocialAuthModal,
     loginAdmin,
     logout,
     syncNavAuth,

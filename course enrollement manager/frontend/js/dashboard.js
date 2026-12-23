@@ -47,6 +47,12 @@
     document.getElementById('overall-progress-pct').textContent = `${avgProg}%`;
     document.getElementById('overall-progress-bar').setAttribute('aria-valuenow', String(avgProg));
     document.getElementById('overall-progress-fill').style.width = `${avgProg}%`;
+
+    const nextBox = document.getElementById('dash-next-course');
+    if (nextBox && window.LearnSpaceRoadmap && window.LearnSpaceRoadmap.renderNextCourseCard) {
+      const latestId = state.enrollments.length ? state.enrollments[0].id : '';
+      window.LearnSpaceRoadmap.renderNextCourseCard(nextBox, latestId);
+    }
   }
 
   function renderEnrollments() {
@@ -65,20 +71,49 @@
       const card = window.LearnSpaceCoursesUI.createCourseCard(course, idx, true);
       const body = card.querySelector('.course-card__body');
       const e = course.enrollment || {};
+      const planProg = window.LearnSpaceStudyPlan
+        ? window.LearnSpaceStudyPlan.getProgress(course.id, e.enrolledAt)
+        : null;
+      const payReceipt = window.LearnSpacePayments
+        ? window.LearnSpacePayments.getReceiptForCourse(course.id)
+        : null;
+      const lqStats = window.LearnSpaceLessonQuizzes
+        ? window.LearnSpaceLessonQuizzes.getCourseStats(course.id, e.totalLessons || 4)
+        : null;
+      const doneLessons = lqStats ? Math.max(e.completedLessons || 0, lqStats.completedCount) : (e.completedLessons || 0);
+      const totalLessons = e.totalLessons || 4;
+      const progPct = lqStats ? Math.max(e.progressPct || 0, lqStats.progressPct) : (e.progressPct || 0);
+      const certUnlocked = Boolean(e.certificateId || (lqStats && lqStats.certificateUnlocked));
+      const certHref = e.certificateId
+        ? `./certificate.html?id=${encodeURIComponent(e.certificateId)}`
+        : `./certificate.html?course=${encodeURIComponent(course.id)}`;
       const bar = document.createElement('div');
       bar.style.cssText = 'margin-top:0.75rem;padding-top:0.75rem;border-top:1px dashed rgba(17,17,17,0.2);display:grid;gap:0.5rem;';
       bar.innerHTML = `
         <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.74rem;font-weight:700;">
-          <span>${e.completedLessons || 0}/${e.totalLessons || 0} lessons</span>
-          <span>${e.progressPct || 0}%</span>
+          <span>${doneLessons}/${totalLessons} lesson quizzes</span>
+          <span>${progPct}%</span>
         </div>
-        <div class="progress-bar" style="height:8px;"><div class="progress-bar__fill" style="width:${e.progressPct || 0}%"></div></div>
+        <div class="progress-bar" style="height:8px;"><div class="progress-bar__fill" style="width:${progPct}%"></div></div>
+        ${planProg ? `
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.7rem;color:var(--ink-muted);">
+            <span>90-Day Plan: <strong>${planProg.completedCount}/90 days</strong></span>
+            <span>${planProg.progressPct}%</span>
+          </div>
+          <div class="progress-bar" style="height:6px;"><div class="progress-bar__fill" style="width:${planProg.progressPct}%;background:#111111;"></div></div>
+        ` : ''}
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <a href="./learn.html?course=${encodeURIComponent(course.id)}" class="btn btn--sm btn--primary">${e.status === 'completed' ? 'Review' : 'Continue'}</a>
+          <a href="./learn.html?course=${encodeURIComponent(course.id)}" class="btn btn--sm btn--primary">${progPct >= 100 || e.status === 'completed' ? 'Review' : 'Continue'}</a>
+          <a href="./course.html?id=${encodeURIComponent(course.id)}" class="btn btn--sm">Lessons</a>
           <a href="./quiz.html?course=${encodeURIComponent(course.id)}" class="btn btn--sm">Quiz</a>
-          ${e.certificateId ? `<a href="./certificate.html?id=${encodeURIComponent(e.certificateId)}" class="btn btn--sm btn--dark">Certificate</a>` : ''}
+          ${payReceipt ? `<button type="button" class="btn btn--sm" data-view-receipt="${esc(course.id)}">Receipt</button>` : ''}
+          ${certUnlocked ? `<a href="${certHref}" class="btn btn--sm btn--dark">Certificate</a>` : ''}
         </div>
       `;
+      const rBtn = bar.querySelector('[data-view-receipt]');
+      if (rBtn && payReceipt) {
+        rBtn.addEventListener('click', () => window.LearnSpacePayments.openReceiptModal(payReceipt));
+      }
       body.appendChild(bar);
       grid.appendChild(card);
     });
@@ -237,13 +272,64 @@
   }
 
   async function loadAll() {
+    const user = window.LearnSpaceAuth.getSession();
+    if (user && user.authMode === 'local') {
+      const localEnr = window.LearnSpaceStudyPlan
+        ? window.LearnSpaceStudyPlan.getLocalEnrollments(user.id)
+        : [];
+      const catalog = window.LEARNSPACE_COURSES || [];
+      state.enrollments = localEnr
+        .map((enr) => {
+          const base = catalog.find((c) => c.id === enr.courseId);
+          if (!base) return null;
+          return {
+            ...base,
+            instructorId: String(base.instructor || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+            reviewCount: 0,
+            isWishlisted: false,
+            enrollment: enr
+          };
+        })
+        .filter(Boolean);
+      state.wishlist = [];
+      state.reviews = [];
+      state.streak = {
+        currentStreak: 0,
+        longestStreak: 0,
+        totalActiveDays: 0,
+        timezone: 'Asia/Kolkata (IST)',
+        weeklyCalendar: Array.from({ length: 7 }, (_, i) => {
+          const d = new Date();
+          d.setDate(d.getDate() - (6 - i));
+          return {
+            label: d.toLocaleDateString('en-US', { weekday: 'short' }),
+            dayNum: d.getDate(),
+            active: false,
+            isToday: i === 6
+          };
+        })
+      };
+      state.notifications = [];
+      state.unreadCount = 0;
+      state.certificates = [];
+      renderKPIs();
+      renderEnrollments();
+      renderWishlist();
+      renderReviews();
+      renderStreak();
+      renderNotifications();
+      renderCertificates();
+      return;
+    }
+
+    const safeGet = (url, fallback) => window.LearnSpaceAPI.get(url).catch(() => fallback);
     const [enr, wish, rev, strk, notif, certs] = await Promise.all([
-      window.LearnSpaceAPI.get('/api/enrollments'),
-      window.LearnSpaceAPI.get('/api/wishlist'),
-      window.LearnSpaceAPI.get('/api/reviews/mine'),
-      window.LearnSpaceAPI.get('/api/streak'),
-      window.LearnSpaceAPI.get('/api/notifications'),
-      window.LearnSpaceAPI.get('/api/certificates')
+      safeGet('/api/enrollments', { items: [] }),
+      safeGet('/api/wishlist', { items: [] }),
+      safeGet('/api/reviews/mine', { reviews: [] }),
+      safeGet('/api/streak', { streak: null }),
+      safeGet('/api/notifications', { notifications: [], unreadCount: 0 }),
+      safeGet('/api/certificates', { certificates: [] })
     ]);
     state.enrollments = enr.items || [];
     state.wishlist = wish.items || [];
@@ -280,7 +366,9 @@
     const firstName = user.fullName.split(/\s+/)[0] || 'Student';
     document.getElementById('dash-avatar').textContent = window.LearnSpaceAuth.getInitials(user.fullName);
     document.getElementById('dash-greeting').textContent = `Welcome back, ${firstName}`;
-    document.getElementById('dash-email').textContent = `${user.email} · Student Account`;
+    document.getElementById('dash-email').textContent = user.authProvider
+      ? `${user.email} · Signed in with ${user.authProvider}`
+      : `${user.email} · Student Account`;
     document.getElementById('prof-name').value = user.fullName;
     document.getElementById('prof-email').value = user.email;
     document.getElementById('prof-phone').value = user.phone || '';

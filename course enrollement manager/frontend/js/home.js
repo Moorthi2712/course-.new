@@ -63,28 +63,11 @@
     update();
   }
 
-  function initMobileDrawer() {
-    const toggle = document.getElementById('nav-toggle');
-    const drawer = document.getElementById('mobile-drawer');
-    if (!toggle || !drawer) return;
-    const close = () => {
-      toggle.setAttribute('aria-expanded', 'false');
-      drawer.classList.remove('is-open');
-    };
-    toggle.addEventListener('click', () => {
-      const exp = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!exp));
-      drawer.classList.toggle('is-open', !exp);
-    });
-    drawer.querySelectorAll('a, button').forEach((el) => el.addEventListener('click', close));
-  }
-
   document.addEventListener('DOMContentLoaded', async () => {
     const yr = document.getElementById('footer-year');
     if (yr) yr.textContent = String(new Date().getFullYear());
     initCourseFilters();
     initActiveNavSpy();
-    initMobileDrawer();
     window.LearnSpaceCoursesUI.bindCourseModalTriggers();
     window.LearnSpaceMotion.initHeaderScroll();
     window.LearnSpaceMotion.initReveal(document);

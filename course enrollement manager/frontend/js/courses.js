@@ -56,10 +56,10 @@
     if (range === 'free') return course.tier === 'free';
     if (range === 'paid') return course.tier === 'paid';
     if (course.tier === 'free') return false;
-    if (range === '4999-6999') return course.price >= 4999 && course.price <= 6999;
-    if (range === '7999-10999') return course.price >= 7999 && course.price <= 10999;
-    if (range === '11999-14999') return course.price >= 11999 && course.price <= 14999;
-    if (range === '14999-19999') return course.price >= 14999 && course.price <= 19999;
+    if (range === '999-1499') return course.price >= 999 && course.price <= 1499;
+    if (range === '1999-2999') return course.price >= 1999 && course.price <= 2999;
+    if (range === '2999-3999') return course.price >= 2999 && course.price <= 3999;
+    if (range === '3999-4999') return course.price >= 3999 && course.price <= 4999;
     return true;
   }
 
@@ -182,15 +182,6 @@
   document.addEventListener('DOMContentLoaded', async () => {
     const yr = document.getElementById('footer-year');
     if (yr) yr.textContent = String(new Date().getFullYear());
-    const toggle = document.getElementById('nav-toggle');
-    const drawer = document.getElementById('mobile-drawer');
-    if (toggle && drawer) {
-      toggle.addEventListener('click', () => {
-        const exp = toggle.getAttribute('aria-expanded') === 'true';
-        toggle.setAttribute('aria-expanded', String(!exp));
-        drawer.classList.toggle('is-open', !exp);
-      });
-    }
     window.LearnSpaceCoursesUI.bindCourseModalTriggers();
     window.LearnSpaceMotion.initHeaderScroll();
     await window.LearnSpaceAuth.whenReady();
