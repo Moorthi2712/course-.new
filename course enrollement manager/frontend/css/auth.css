@@ -482,6 +482,121 @@
   gap: 0.65rem;
 }
 
+/* Login Method Tabs, Captcha & Demo Email OTP */
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.auth-mode-tab {
+  min-height: 40px;
+  padding: 0.45rem 0.65rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-editorial);
+}
+
+.auth-mode-tab.is-active {
+  background: var(--ink);
+  color: var(--accent);
+  box-shadow: 2px 2px 0 var(--accent);
+}
+
+.captcha-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.captcha-canvas {
+  display: block;
+  width: 150px;
+  height: 46px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--paper-alt);
+}
+
+.captcha-refresh {
+  width: 44px;
+  height: 46px;
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.captcha-input {
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.otp-send-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.otp-send-btn {
+  min-height: 46px;
+  white-space: nowrap;
+}
+
+.otp-demo-banner {
+  padding: 0.7rem 0.9rem;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.otp-demo-banner[hidden] {
+  display: none;
+}
+
+.otp-code-input {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-align: center;
+}
+
+@media (max-width: 540px) {
+  .captcha-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .captcha-input {
+    grid-column: span 2;
+  }
+
+  .captcha-canvas {
+    width: 100%;
+  }
+}
+
 /* Social Auth Divider & Provider Buttons */
 .auth-divider {
   display: flex;

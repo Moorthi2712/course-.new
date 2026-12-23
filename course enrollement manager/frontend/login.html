@@ -132,6 +132,11 @@
                 </p>
               </div>
 
+              <div class="auth-mode-tabs" role="tablist" aria-label="Choose login method">
+                <button type="button" class="auth-mode-tab is-active" data-login-mode="password" role="tab" aria-selected="true">Password + Captcha</button>
+                <button type="button" class="auth-mode-tab" data-login-mode="otp" role="tab" aria-selected="false">Email OTP (Demo)</button>
+              </div>
+
               <div id="auth-alert" class="auth-alert" role="alert" hidden></div>
 
               <form id="login-form" class="auth-form" novalidate>
@@ -176,6 +181,27 @@
                   <p class="field__error" aria-live="polite"></p>
                 </div>
 
+                <div class="field">
+                  <div class="field__label-row">
+                    <label for="login-captcha-input">Security Captcha</label>
+                    <span class="field__optional">Human check</span>
+                  </div>
+                  <div class="captcha-row">
+                    <canvas id="login-captcha-canvas" class="captcha-canvas" width="168" height="46" aria-label="Security verification code"></canvas>
+                    <button type="button" id="login-captcha-refresh" class="btn btn--sm captcha-refresh" title="Refresh captcha code" aria-label="Refresh captcha code">↻</button>
+                    <input
+                      id="login-captcha-input"
+                      class="field__input captcha-input"
+                      type="text"
+                      maxlength="6"
+                      placeholder="Enter code"
+                      autocomplete="off"
+                      required
+                    />
+                  </div>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
                 <div class="auth-row">
                   <label class="checkbox-label">
                     <input id="login-remember" type="checkbox" checked />
@@ -194,6 +220,51 @@
                 <button id="login-submit" type="submit" class="btn btn--primary btn--lg auth-submit">
                   Sign In to LearnSpace →
                 </button>
+              </form>
+
+              <form id="otp-login-form" class="auth-form" hidden novalidate>
+                <div class="field">
+                  <label for="otp-email">Registered Email Address</label>
+                  <div class="otp-send-row">
+                    <input
+                      id="otp-email"
+                      name="otpEmail"
+                      class="field__input"
+                      type="email"
+                      placeholder="you@example.com"
+                      autocomplete="email"
+                      required
+                    />
+                    <button type="button" id="otp-send-btn" class="btn btn--dark btn--sm otp-send-btn">Send OTP</button>
+                  </div>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div id="otp-demo-banner" class="otp-demo-banner" hidden></div>
+
+                <div class="field">
+                  <div class="field__label-row">
+                    <label for="otp-code-input">6-Digit OTP Code</label>
+                    <span id="otp-timer-label" class="field__optional">Demo simulation</span>
+                  </div>
+                  <input
+                    id="otp-code-input"
+                    class="field__input otp-code-input"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="6"
+                    placeholder="Enter 6-digit OTP"
+                    autocomplete="one-time-code"
+                  />
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <button id="otp-verify-submit" type="submit" class="btn btn--primary btn--lg auth-submit">
+                  Verify OTP &amp; Sign In →
+                </button>
+                <p style="margin:0;font-family:var(--font-mono);font-size:0.7rem;color:var(--ink-muted);">
+                  Demo Mode: No real SMS/email is sent. Your 6-digit test code appears right here for verification.
+                </p>
               </form>
 
               <div class="auth-divider" role="separator" aria-label="Or continue with">

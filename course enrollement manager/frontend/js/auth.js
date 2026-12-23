@@ -969,16 +969,105 @@ window.LearnSpaceAuth = (function () {
     });
   }
 
+  function generateCaptchaCode(length = 5) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < length; i++) {
+      out += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return out;
+  }
+
+  function drawCaptcha(canvas, code) {
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.fillStyle = '#EFEDE6';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle editorial distraction lines
+    for (let i = 0; i < 4; i++) {
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(17,17,17,0.22)' : 'rgba(255,214,0,0.9)';
+      ctx.lineWidth = i % 2 === 0 ? 1.5 : 3;
+      ctx.beginPath();
+      ctx.moveTo(Math.random() * 20, Math.random() * h);
+      ctx.lineTo(w - Math.random() * 20, Math.random() * h);
+      ctx.stroke();
+    }
+
+    // Subtle dots
+    for (let i = 0; i < 20; i++) {
+      ctx.fillStyle = 'rgba(17,17,17,0.18)';
+      ctx.beginPath();
+      ctx.arc(Math.random() * w, Math.random() * h, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Crisp spaced characters
+    const step = (w - 28) / code.length;
+    for (let i = 0; i < code.length; i++) {
+      const ch = code[i];
+      ctx.save();
+      const x = 18 + i * step + step * 0.35;
+      const y = h / 2 + (Math.random() * 6 - 3);
+      ctx.translate(x, y);
+      ctx.rotate((Math.random() - 0.5) * 0.35);
+      ctx.font = '800 22px "JetBrains Mono", ui-monospace, monospace';
+      ctx.fillStyle = '#111111';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    }
+  }
+
   function initLoginPage() {
     const form = document.getElementById('login-form');
     if (!form) return;
+    const otpForm = document.getElementById('otp-login-form');
+    const modeTabs = document.querySelectorAll('[data-login-mode]');
     const emailInput = document.getElementById('login-email');
     const pwInput = document.getElementById('login-password');
     const rememberInput = document.getElementById('login-remember');
     const alertBox = document.getElementById('auth-alert');
     const submitBtn = document.getElementById('login-submit');
+    const captchaCanvas = document.getElementById('login-captcha-canvas');
+    const captchaRefresh = document.getElementById('login-captcha-refresh');
+    const captchaInput = document.getElementById('login-captcha-input');
 
-    [emailInput, pwInput].forEach((i) => i.addEventListener('input', () => setFieldError(i, '')));
+    let currentCaptcha = generateCaptchaCode(5);
+    const refreshCaptcha = () => {
+      currentCaptcha = generateCaptchaCode(5);
+      drawCaptcha(captchaCanvas, currentCaptcha);
+      if (captchaInput) {
+        captchaInput.value = '';
+        setFieldError(captchaInput, '');
+      }
+    };
+    drawCaptcha(captchaCanvas, currentCaptcha);
+    if (captchaRefresh) captchaRefresh.addEventListener('click', refreshCaptcha);
+
+    // Toggle between Password + Captcha and Email OTP (Demo)
+    modeTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.getAttribute('data-login-mode');
+        hideAlert(alertBox);
+        modeTabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        form.hidden = mode !== 'password';
+        if (otpForm) otpForm.hidden = mode !== 'otp';
+      });
+    });
+
+    [emailInput, pwInput, captchaInput].filter(Boolean).forEach((i) =>
+      i.addEventListener('input', () => setFieldError(i, ''))
+    );
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -992,6 +1081,19 @@ window.LearnSpaceAuth = (function () {
         setFieldError(pwInput, 'Enter your password.');
         return;
       }
+      if (captchaInput) {
+        const entered = captchaInput.value.trim().toUpperCase();
+        if (!entered) {
+          setFieldError(captchaInput, 'Please enter the security code shown above.');
+          return;
+        }
+        if (entered !== currentCaptcha) {
+          setFieldError(captchaInput, 'Incorrect captcha code. Please try the new code.');
+          refreshCaptcha();
+          captchaInput.focus();
+          return;
+        }
+      }
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Signing in...';
@@ -1001,15 +1103,127 @@ window.LearnSpaceAuth = (function () {
           password: pwInput.value,
           remember: rememberInput.checked
         });
-        const next = new URLSearchParams(window.location.search).get('next');
-        window.location.href = next && next.startsWith('./') ? next : './dashboard.html';
+        window.location.href = getPostAuthRedirect();
       } catch (err) {
         showAlert(alertBox, 'error', err.message || 'Invalid email or password.');
+        refreshCaptcha();
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Sign In to LearnSpace →';
       }
     });
+
+    // Email OTP (Demo) flow
+    if (otpForm) {
+      const otpEmail = document.getElementById('otp-email');
+      const otpSendBtn = document.getElementById('otp-send-btn');
+      const otpBanner = document.getElementById('otp-demo-banner');
+      const otpCodeInput = document.getElementById('otp-code-input');
+      const otpTimerLabel = document.getElementById('otp-timer-label');
+      const otpVerifyBtn = document.getElementById('otp-verify-submit');
+
+      let generatedOtp = '';
+      let otpExpiresAt = 0;
+      let otpEmailTarget = '';
+      let countdownId = null;
+
+      [otpEmail, otpCodeInput].filter(Boolean).forEach((i) =>
+        i.addEventListener('input', () => setFieldError(i, ''))
+      );
+
+      const startCountdown = () => {
+        if (countdownId) clearInterval(countdownId);
+        let secs = 60;
+        otpSendBtn.disabled = true;
+        otpSendBtn.textContent = `Resend (${secs}s)`;
+        otpTimerLabel.textContent = `Expires in ${secs}s`;
+        countdownId = setInterval(() => {
+          secs -= 1;
+          if (secs <= 0) {
+            clearInterval(countdownId);
+            countdownId = null;
+            otpSendBtn.disabled = false;
+            otpSendBtn.textContent = 'Resend OTP';
+            otpTimerLabel.textContent = 'Code expired — resend';
+            return;
+          }
+          otpSendBtn.textContent = `Resend (${secs}s)`;
+          otpTimerLabel.textContent = `Expires in ${secs}s`;
+        }, 1000);
+      };
+
+      otpSendBtn.addEventListener('click', () => {
+        hideAlert(alertBox);
+        const cleanEmail = otpEmail.value.trim().toLowerCase();
+        if (!EMAIL_RE.test(cleanEmail)) {
+          setFieldError(otpEmail, 'Enter a valid email address first.');
+          otpEmail.focus();
+          return;
+        }
+        generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+        otpEmailTarget = cleanEmail;
+        otpExpiresAt = Date.now() + 60000;
+        otpBanner.innerHTML = `<span>Demo OTP (Testing Only):</span><strong style="font-size:1.05rem;letter-spacing:0.18em;">${generatedOtp}</strong>`;
+        otpBanner.hidden = false;
+        otpCodeInput.value = '';
+        otpCodeInput.focus();
+        startCountdown();
+        if (window.LearnSpaceMotion && window.LearnSpaceMotion.showToast) {
+          window.LearnSpaceMotion.showToast('Demo OTP Generated', `Enter ${generatedOtp} to verify ${cleanEmail}.`);
+        }
+      });
+
+      otpForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideAlert(alertBox);
+        const cleanEmail = otpEmail.value.trim().toLowerCase();
+        const code = otpCodeInput.value.trim();
+
+        if (!generatedOtp || cleanEmail !== otpEmailTarget) {
+          setFieldError(otpEmail, 'Click "Send OTP" for this email address first.');
+          return;
+        }
+        if (Date.now() > otpExpiresAt) {
+          setFieldError(otpCodeInput, 'OTP expired. Click "Resend OTP" for a fresh code.');
+          return;
+        }
+        if (code !== generatedOtp) {
+          setFieldError(otpCodeInput, 'Invalid 6-digit OTP code. Please double-check.');
+          return;
+        }
+
+        otpVerifyBtn.disabled = true;
+        otpVerifyBtn.textContent = 'Verifying OTP...';
+
+        // Match existing student record (preserving password hash & enrollments) or create demo OTP student
+        const users = loadLocalUsers();
+        let idx = users.findIndex((u) => String(u.email || '').toLowerCase() === cleanEmail);
+        let record;
+        if (idx !== -1) {
+          record = { ...users[idx], authProvider: 'Email OTP', lastLoginAt: new Date().toISOString() };
+          users[idx] = record;
+        } else {
+          const guessedName = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+          record = {
+            id: `stu_otp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+            fullName: guessedName.length >= 2 ? guessedName : 'LearnSpace Student',
+            email: cleanEmail,
+            phone: '',
+            role: 'student',
+            authProvider: 'Email OTP',
+            createdAt: new Date().toISOString(),
+            lastLoginAt: new Date().toISOString()
+          };
+          users.push(record);
+        }
+        saveLocalUsers(users);
+        usingLocalAuth = true;
+        currentUser = saveLocalSession(record, true);
+        syncNavAuth();
+        setFlashToast('Signed in with Email OTP!', `Welcome back, ${currentUser.fullName}.`);
+        window.location.href = getPostAuthRedirect();
+      });
+    }
   }
 
   function initAdminLoginPage() {
