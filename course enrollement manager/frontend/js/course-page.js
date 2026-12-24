@@ -188,7 +188,7 @@
           </div>
         ` : ''}
         <button type="button" id="enroll-now-btn" class="btn btn--primary btn--lg">${c.tier === 'free' ? 'Enroll for Free →' : `Unlock Course (${fmt(finalPrice)}) →`}</button>
-        <button type="button" class="btn" data-wishlist-toggle="${esc(c.id)}" aria-pressed="${String(Boolean(c.isWishlisted))}">${c.isWishlisted ? 'Saved in Wishlist' : 'Save to Wishlist'}</button>
+        <button type="button" class="btn ${c.isWishlisted ? 'btn--primary is-saved' : ''}" data-wishlist-toggle="${esc(c.id)}" aria-pressed="${String(Boolean(c.isWishlisted))}">${c.isWishlisted ? 'Saved in Wishlist ✓' : 'Save to Wishlist'}</button>
       `;
 
     const tagChipsHtml = REVIEW_TAGS.map((tag) => {
@@ -1061,7 +1061,7 @@
         ...raw,
         instructorId: instId,
         reviewCount: 0,
-        isWishlisted: false,
+        isWishlisted: window.LearnSpaceCoursesUI ? window.LearnSpaceCoursesUI.isWishlistedLocal(resolvedId) : false,
         enrollment: localEnr
       },
       instructor: {
@@ -1091,7 +1091,13 @@
     }
     try {
       const data = await window.LearnSpaceAPI.get(`/api/courses/${encodeURIComponent(id)}`);
-      state.course = data.course;
+      state.course = {
+        ...data.course,
+        isWishlisted: Boolean(
+          data.course.isWishlisted ||
+            (window.LearnSpaceCoursesUI && window.LearnSpaceCoursesUI.isWishlistedLocal(data.course.id))
+        )
+      };
       state.instructor = data.instructor;
       state.lessons = data.lessons || [];
       state.reviews = mergeReviews(data.reviews || [], data.course.id);

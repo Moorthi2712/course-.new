@@ -47,12 +47,58 @@ window.LearnSpaceCoursesUI = (function () {
     `;
   }
 
+  const WISHLIST_PREFIX = 'learnspace_wishlist_v1_';
+
+  function getWishlistStudentId() {
+    const u = window.LearnSpaceAuth && window.LearnSpaceAuth.getAnyUser && window.LearnSpaceAuth.getAnyUser();
+    return u && u.id ? String(u.id) : 'guest';
+  }
+
+  function getLocalWishlist(studentId = getWishlistStudentId()) {
+    try {
+      const raw = localStorage.getItem(`${WISHLIST_PREFIX}${studentId}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? Array.from(new Set(parsed.map(String))) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveLocalWishlist(ids, studentId = getWishlistStudentId()) {
+    const unique = Array.from(new Set((ids || []).map(String)));
+    try {
+      localStorage.setItem(`${WISHLIST_PREFIX}${studentId}`, JSON.stringify(unique));
+    } catch {
+      // Ignore quota errors
+    }
+    return unique;
+  }
+
+  function isWishlistedLocal(courseId, studentId = getWishlistStudentId()) {
+    return getLocalWishlist(studentId).includes(String(courseId));
+  }
+
+  function toggleLocalWishlist(courseId, studentId = getWishlistStudentId()) {
+    const id = String(courseId);
+    const list = getLocalWishlist(studentId);
+    const exists = list.includes(id);
+    const next = exists ? list.filter((x) => x !== id) : [id, ...list];
+    saveLocalWishlist(next, studentId);
+    return { saved: !exists, count: next.length, items: next };
+  }
+
   function syncWishlistButtons(courseId, saved) {
     document.querySelectorAll(`[data-wishlist-toggle="${courseId}"]`).forEach((btn) => {
       btn.classList.toggle('is-saved', saved);
       btn.setAttribute('aria-pressed', String(saved));
       btn.setAttribute('aria-label', saved ? 'Remove from wishlist' : 'Save to wishlist');
-      btn.innerHTML = bookmarkIconSvg(saved);
+      btn.setAttribute('title', saved ? 'Saved in Wishlist' : 'Save to Wishlist');
+      if (btn.classList.contains('wishlist-btn')) {
+        btn.innerHTML = bookmarkIconSvg(saved);
+      } else {
+        btn.classList.toggle('btn--primary', saved);
+        btn.textContent = saved ? 'Saved in Wishlist ✓' : 'Save to Wishlist';
+      }
     });
   }
 
@@ -80,7 +126,7 @@ window.LearnSpaceCoursesUI = (function () {
     const badgeClass = course.tier === 'free' ? 'badge--free' : 'badge--paid';
     const badgeLabel = course.tier === 'free' ? 'Free' : 'Paid';
     const newBadge = course.isNew ? '<span class="badge badge--new">New</span>' : '';
-    const saved = Boolean(course.isWishlisted);
+    const saved = Boolean(course.isWishlisted || isWishlistedLocal(course.id));
     const enrolled = Boolean(course.enrollment);
     const reviewLabel =
       course.reviewCount > 0 ? `★ ${course.rating} (${course.reviewCount})` : `★ ${course.rating}`;
@@ -178,19 +224,49 @@ window.LearnSpaceCoursesUI = (function () {
         return;
       }
 
-      try {
-        const res = await window.LearnSpaceAPI.post('/api/wishlist/toggle', { courseId });
-        syncWishlistButtons(courseId, res.saved);
+      const applyResult = (saved, count) => {
+        syncWishlistButtons(courseId, saved);
         window.LearnSpaceMotion.showToast(
-          res.saved ? 'Saved to Wishlist' : 'Removed from Wishlist',
-          res.saved ? 'Course saved to your personal wishlist.' : 'Course removed from your wishlist.'
+          saved ? 'Saved to Wishlist' : 'Removed from Wishlist',
+          saved ? 'Course saved to your personal wishlist.' : 'Course removed from your wishlist.'
         );
         document.dispatchEvent(
           new CustomEvent('learnspace:wishlist-changed', {
-            detail: { courseId, saved: res.saved, count: res.count }
+            detail: { courseId, saved, count }
           })
         );
+      };
+
+      // Local / Social / OTP sessions save directly in per-student localStorage
+      if (session.authMode === 'local') {
+        const res = toggleLocalWishlist(courseId, String(session.id));
+        applyResult(res.saved, res.count);
+        return;
+      }
+
+      try {
+        const res = await window.LearnSpaceAPI.post('/api/wishlist/toggle', { courseId });
+        // Keep localStorage mirror in sync so offline reloads match
+        const list = getLocalWishlist(String(session.id));
+        const next = res.saved
+          ? Array.from(new Set([String(courseId), ...list]))
+          : list.filter((x) => x !== String(courseId));
+        saveLocalWishlist(next, String(session.id));
+        applyResult(res.saved, res.count);
       } catch (err) {
+        const fallback =
+          !err ||
+          err.status === 401 ||
+          err.status === 404 ||
+          err.status === 405 ||
+          err.status === 502 ||
+          err.status === 503 ||
+          err instanceof TypeError;
+        if (fallback) {
+          const res = toggleLocalWishlist(courseId, String(session.id));
+          applyResult(res.saved, res.count);
+          return;
+        }
         window.LearnSpaceMotion.showToast('Wishlist Error', err.message || 'Could not update wishlist.');
       }
     });
@@ -201,6 +277,9 @@ window.LearnSpaceCoursesUI = (function () {
     escapeHtml,
     formatINR,
     getDiscountPct,
+    getLocalWishlist,
+    isWishlistedLocal,
+    toggleLocalWishlist,
     createCourseCard,
     syncWishlistButtons,
     bindCourseModalTriggers

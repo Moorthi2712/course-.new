@@ -145,7 +145,21 @@
     root.appendChild(grid);
     root.querySelectorAll('[data-remove-wish]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        await window.LearnSpaceAPI.del(`/api/wishlist/${encodeURIComponent(btn.getAttribute('data-remove-wish'))}`);
+        const cid = btn.getAttribute('data-remove-wish');
+        const user = window.LearnSpaceAuth.getSession();
+        if (user && window.LearnSpaceCoursesUI && window.LearnSpaceCoursesUI.toggleLocalWishlist) {
+          if (window.LearnSpaceCoursesUI.isWishlistedLocal(cid, String(user.id))) {
+            window.LearnSpaceCoursesUI.toggleLocalWishlist(cid, String(user.id));
+          }
+        }
+        if (!user || user.authMode !== 'local') {
+          try {
+            await window.LearnSpaceAPI.del(`/api/wishlist/${encodeURIComponent(cid)}`);
+          } catch {
+            // Keep local removal clean when backend is unavailable
+          }
+        }
+        window.LearnSpaceMotion.showToast('Removed from Wishlist', 'Course removed from your saved list.');
         await loadAll();
       });
     });
@@ -291,7 +305,22 @@
           };
         })
         .filter(Boolean);
-      state.wishlist = [];
+      const localWishIds = window.LearnSpaceCoursesUI
+        ? window.LearnSpaceCoursesUI.getLocalWishlist(String(user.id))
+        : [];
+      state.wishlist = localWishIds
+        .map((cid) => {
+          const base = catalog.find((c) => c.id === cid);
+          if (!base) return null;
+          return {
+            ...base,
+            instructorId: String(base.instructor || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+            reviewCount: 0,
+            isWishlisted: true,
+            enrollment: localEnr.find((e) => e.courseId === cid) || null
+          };
+        })
+        .filter(Boolean);
       state.reviews = [];
       state.streak = {
         currentStreak: 0,
